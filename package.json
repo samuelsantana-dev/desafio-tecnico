@@ -1,0 +1,54 @@
+{
+  "name": "desafio-tecnico-java-pleno",
+  "version": "1.0.0",
+  "description": "Criar um endpoint RESTful para **listar e filtrar projetos**, com suporte a **paginação, ordenação e busca textual simples**.  \r O desafio avalia a capacidade de desenvolver APIs limpas, bem estruturadas e documentadas, utilizando **Spring Boot**, **JPA** e **PostgreSQL**.",
+  "main": "dist/app.js",
+  "scripts": {
+    "dev": "nodemon --watch src --exec ts-node src/app.ts",
+    "start": "node dist/app.js",
+    "build": "tsc",
+    "serve": "node dist/app.js",
+    "test": "jest --passWithNoTests",
+    "test:watch": "jest --setupFilesAfterEnv=./node_modules/reflect-metadata --watch",
+    "test:cov": "jest --setupFilesAfterEnv=./node_modules/reflect-metadata --coverage"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/metalgsm/desafio-tecnico-java-pleno.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/metalgsm/desafio-tecnico-java-pleno/issues"
+  },
+  "homepage": "https://github.com/metalgsm/desafio-tecnico-java-pleno#readme",
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "pg": "^8.16.3",
+    "reflect-metadata": "^0.2.2",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1",
+    "typeorm": "^0.3.27",
+    "yamljs": "^0.3.0"
+  },
+  "devDependencies": {
+    "@types/dotenv": "^6.1.1",
+    "@types/express": "^5.0.5",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^24.10.1",
+    "@types/pg": "^8.15.6",
+    "@types/supertest": "^6.0.3",
+    "@types/swagger-jsdoc": "^6.0.4",
+    "@types/swagger-ui-express": "^4.1.8",
+    "@types/yamljs": "^0.2.34",
+    "jest": "^30.2.0",
+    "nodemon": "^3.1.11",
+    "supertest": "^7.1.4",
+    "ts-jest": "^29.4.5",
+    "ts-node": "^10.9.2",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.9.3"
+  }
+}

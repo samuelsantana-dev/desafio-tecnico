@@ -1,171 +1,184 @@
-# Desafio Técnico – Desenvolvedor Pleno (Java / Spring Boot)
+# Desafio Técnico Java/Node.js - API Projetos
 
-## **Objetivo**
-Criar um endpoint RESTful para **listar e filtrar projetos**, com suporte a **paginação, ordenação e busca textual simples**.  
-O desafio avalia a capacidade de desenvolver APIs limpas, bem estruturadas e documentadas, utilizando **Spring Boot**, **JPA** e **PostgreSQL**.
-
----
-
-## **1. Requisitos Técnicos**
-
-**Tecnologias obrigatórias**
-- Java **11+**
-- Spring Boot **3+**
-- Spring Data JPA
-- PostgreSQL
-- Swagger / OpenAPI 3
-- JUnit 5
+Este projeto é uma API RESTful para gerenciamento de projetos, construída com **Node.js**, **TypeORM**, **PostgreSQL** e Docker.  
+Inclui endpoints de listagem, busca e filtragem de projetos, além de documentação Swagger.
 
 ---
 
-## **2. Setup do Banco de Dados**
+## 🛠 Pré-requisitos
 
-Crie um arquivo `docker-compose.yml` simples para subir o banco PostgreSQL localmente:
+- Git
+- Docker & Docker Compose
+- Node.js 18+ e npm (para rodar localmente)
+- Insomnia / Postman (para testar endpoints)
+- (Opcional) psql / DBeaver para acessar o banco
 
-```yaml
-version: '3.9'
-services:
-  postgres:
-    image: postgres:15
-    container_name: projeto-db
-    restart: always
-    environment:
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: admin
-      POSTGRES_DB: projetos
-    ports:
-      - "5432:5432"
+---
+
+## 1️⃣ Clonar o repositório
+
+```bash
+cd desafio-tecnico-java-pleno/back/desafio-tecnico-java-pleno
+````
+
+## 2️⃣ Variáveis de ambiente
+
+O projeto usa valores fixos no `docker-compose.yml`. Se quiser usar `.env`:
+
+```env
+POSTGRES_USER=admin
+POSTGRES_PASSWORD=admin
+POSTGRES_DB=projetos
+API_PORT=8080
+DB_PORT=5432
+```
+
+Ajuste os arquivos `docker-compose.yml` e `src/database/database.ts` se necessário.
+
+---
+
+## 3️⃣ Rodar com Docker Compose (recomendado)
+
+Parar containers antigos (opcional):
+
+```bash
+docker-compose down -v
+```
+
+Subir containers com build:
+
+```bash
+docker-compose up --build
+```
+
+Checar containers ativos:
+
+```bash
+docker ps
+```
+
+Ver logs da API:
+
+```bash
+docker-compose logs -f api
+# ou
+docker logs -f projeto-api
+```
+
+Parar containers:
+
+```bash
+docker-compose down
 ```
 
 ---
 
-## **3. Entidade `ProjetoEntity`**
+## 4️⃣ Acessar a API
 
-Crie uma entidade `ProjetoEntity` com **pelo menos 8 campos**, misturando tipos numéricos, textuais e de data:
+* **URL base:** `http://localhost:8080`
+* **Endpoint root (teste):** `GET http://localhost:8080/` → retorna `API rodando 🚀`
+* **Swagger docs:** `http://localhost:8080/api-docs`
 
-```java
-@Entity
-@Table(name = "projeto")
-public class ProjetoEntity {
+No **Insomnia** ou **Postman**:
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+1. Criar requisição GET
+2. URL: `http://localhost:8080/projetos` (ou outro endpoint)
+3. Enviar e conferir resposta JSON
 
-    private String nome;
-    private String responsavel;
-    private String secretaria;
-    private String municipio;
-    private Integer ano;
-    private Double valorGlobal;
-    private LocalDate prazoFinal;
-    private String status;
-}
+---
+
+## 5️⃣ Importar CSV para o Postgres
+
+Se quiser popular o banco com `projetos.csv`:
+
+### Opção A — CSV montado como volume (`docker-compose.yml`)
+
+```bash
+docker exec -it projeto-db bash
+psql -U admin -d projetos
+\COPY projeto(id, nome, descricao, responsavel, secretaria, municipio, eixo, "acaoEstrategica", categoria, tipo, ativo, ano, "valorGlobal", "valorFinanceiro", "prazoInicial", "prazoFinal", "dataCriacao", "ultimaAtualizacao", prioridade, status) FROM '/projetos.csv' DELIMITER ';' CSV HEADER;
+```
+
+### Opção B — copiar CSV e importar
+
+```bash
+docker cp ./projetos.csv projeto-db:/tmp/projetos.csv
+docker exec -it projeto-db bash
+psql -U admin -d projetos -c "\COPY projeto(...) FROM '/tmp/projetos.csv' DELIMITER ';' CSV HEADER;"
 ```
 
 ---
 
-## **4. Massa de Dados**
+## 6️⃣ Rodar localmente sem Docker (dev)
 
-Um arquivo **`projetos.csv`** será fornecido para servir como base de testes.  
-Você pode importar os dados manualmente no banco local para realizar os testes.
+Instalar dependências:
 
----
-
-## **5. Endpoint Requerido**
-
-**Rota:**  
-`GET /api/projetos/buscar`
-
-### **Requisitos Funcionais**
-- Deve permitir:
-  - Filtros simples por **campos específicos** via query params (ex: `municipio`, `status`, `ano`).
-  - Busca textual no campo `nome` via parâmetro `termo`.
-  - Paginação (`page`, `size`) e ordenação (`sort`).
-  
-### **Exemplos**
-1. **Busca por município e status:**
-   ```
-   /api/projetos/buscar?municipio=Goiânia&status=Concluído
-   ```
-2. **Busca textual:**
-   ```
-   /api/projetos/buscar?termo=educação
-   ```
-3. **Com paginação e ordenação:**
-   ```
-   /api/projetos/buscar?page=0&size=10&sort=nome,asc
-   ```
-
-**Regras:**
-- Se nenhum filtro for informado, retornar todos os registros paginados.
-- A busca textual deve ser **case-insensitive**.
-- O retorno deve estar no formato `Page<ProjetoDTO>`.
-
----
-
-## **6. Swagger**
-
-A documentação deve estar disponível em:
-```
-http://localhost:8080/swagger-ui.html
+```bash
+npm install
 ```
 
-Deve conter:
-- Descrição do endpoint  
-- Parâmetros de entrada  
-- Exemplo de resposta  
+Ajustar `src/database/database.ts` para `host: "localhost"` e suas credenciais.
 
----
+Compilar e rodar:
 
-## **7. Testes Unitários (JUnit 5)**
-
-Crie uma classe `ProjetoServiceTest` com **pelo menos 5 cenários básicos**:
-
-| Cenário | Descrição |
-|----------|------------|
-| **1. Buscar todos os projetos** | Deve retornar todos paginados |
-| **2. Buscar por campo único** | Deve filtrar corretamente |
-| **3. Buscar por termo** | Deve retornar registros que contenham o termo |
-| **4. Paginação e ordenação** | Deve respeitar `page`, `size` e `sort` |
-| **5. Nenhum resultado encontrado** | Deve retornar página vazia sem erro |
-
----
-
-## **8. Critérios de Avaliação**
-
-| Critério | Peso |
-|-----------|------|
-| Implementação funcional do endpoint | 30% |
-| Uso correto de JPA e filtros | 25% |
-| Clareza e organização do código | 20% |
-| Testes unitários | 15% |
-| Documentação (Swagger e README) | 10% |
-
----
-
-## **9. Estrutura Esperada de Entrega**
-
-```
-/src/main/java/.../entity/ProjetoEntity.java
-/src/main/java/.../controller/ProjetoController.java
-/src/main/java/.../service/ProjetoService.java
-/src/main/java/.../repository/ProjetoRepository.java
-/src/test/java/.../ProjetoServiceTest.java
-/docker-compose.yml
-/projetos.csv
-/DESAFIO_TECNICO_PLENO.md
+```bash
+npm run build
+npm run serve
+# ou em dev com ts-node-dev / nodemon
+npm run dev
 ```
 
 ---
 
-## **10. Dicas**
-- Mantenha o código simples e legível.  
-- Prefira consultas dinâmicas via `CriteriaBuilder` ou `Query by Example`.  
-- Evite o uso de Specification API completa.  
-- Utilize DTOs apenas se ajudarem na clareza da resposta.  
+## 7️⃣ Rodar testes (unit / integration)
+
+Jest + ts-jest:
+
+```bash
+npm test
+# ou
+npx jest --watch
+```
+
+⚠️ Dica: use `import "reflect-metadata";` no topo dos testes e configure `setupFiles` no `jest.config.js`.
 
 ---
 
-**Boa sorte!**  
-O foco deste desafio é avaliar sua capacidade de construir uma API REST funcional, organizada e fácil de manter.
+## 8️⃣ Troubleshooting rápido
+
+### Banco não conecta (`ECONNREFUSED 127.0.0.1:5432`)
+
+* Use `host: "postgres"` na `DataSource` se estiver no Docker
+* Assegure `depends_on: - postgres` no serviço API
+
+### Erro TypeORM/Decorators em Jest
+
+* Garanta `experimentalDecorators` e `emitDecoratorMetadata` no `tsconfig.json`
+* Carregue `reflect-metadata` antes de importar entidades
+* Mock decorators se necessário para testes isolados
+
+### Build Docker falhando por testes
+
+* Exclua `src/test` do `tsconfig.json` (`exclude`) ou tipar mocks corretamente
+
+---
+
+## 9️⃣ Comandos úteis resumidos
+
+```bash
+# Docker
+docker-compose up --build
+docker-compose down -v
+docker ps
+docker logs -f projeto-api
+
+# Local
+npm install
+npm run build
+npm run serve
+npm run dev
+
+# Tests
+npm test
+npx jest --watch
+```

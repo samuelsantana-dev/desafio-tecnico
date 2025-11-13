@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: projeto-db
+    restart: always
+    environment:
+      DB_HOST_PROD: projeto-db
+      DB_PORT: 5432
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: projetos
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./projetos.csv:/projetos.csv
+    networks:
+      - app-network
+
+  api:
+    build: .
+    container_name: projeto-api
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+    networks:
+      - app-network
+    command: npm run serve
+
+networks:
+  app-network:
+    driver: bridge
